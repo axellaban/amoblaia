@@ -67,7 +67,7 @@ Buscá `### QA <fecha de hoy> am` o `pm`, con la fecha de Argentina. Si no está
 - **OBS-030** (27/11 am (2)) Un toque en «Ver en pantalla completa» de la demo pública, hecho apenas aparece el botón de WhatsApp (antes de que termine de cargar la página), no abrió la pantalla completa. Con la página ya cargada abre y cierra bien en escritorio y Galaxy S8. Posible toque perdido antes de que la página quede interactiva; ver si aparece en sesiones reales.
 
 - **OBS-031** (28/11 am) En «Subir fotos», cada selección se suma a la lista, así que la misma foto puede quedar dos veces. Al continuar, la repetida recibe un 409 («Esta foto ya está en la demo.») que no se muestra, el borrador queda bien con las fotos distintas y, con red lenta, el paso tardó 31,6 s (repetido con 2 fotos distintas, 7,6 s). Escritorio. Aislado; ver si se repite.
-- **OBS-032** (29/11 am) **Producción caída.** Todo el equipo de Vercel (Grego) responde 402 «Payment required» con `x-vercel-error: DEPLOYMENT_DISABLED`: `www.habitaia.app`, `habitaia.app`, la URL del deploy y también otro proyecto del mismo equipo. El último deploy (#356) figura READY y el proyecto no está pausado, así que no es del código: es un bloqueo de la cuenta (plan Hobby; lo más probable, límites de uso superados o un problema de facturación). Por los registros de Supabase, la sincronización de prospección de cada hora corrió por última vez a las 22:04 del 28/11 (Argentina) y la de las 23:04 ya no llegó: el corte empezó entre esas dos horas. Se resuelve desde la facturación y el uso del equipo en Vercel (requiere decisión de plata: el QA no lo toca).
+- **OBS-032** (29/11 am) **Producción caída.** Todo el equipo de Vercel (Grego) responde 402 «Payment required» con `x-vercel-error: DEPLOYMENT_DISABLED`: `www.habitaia.app`, `habitaia.app`, la URL del deploy y también otro proyecto del mismo equipo. El último deploy (#356) figura READY y el proyecto no está pausado, así que no es del código: es un bloqueo de la cuenta (plan Hobby; lo más probable, límites de uso superados o un problema de facturación). Por los registros de Supabase, la sincronización de prospección de cada hora corrió por última vez a las 22:04 del 28/11 (Argentina) y la de las 23:04 ya no llegó: el corte empezó entre esas dos horas. Se resuelve desde la facturación y el uso del equipo en Vercel (requiere decisión de plata: el QA no lo toca). **Se repite** el 29/11 am (2), a las 08:52: todo el sitio y la URL del deploy siguen en 402 `DEPLOYMENT_DISABLED`; el login de QA contra Supabase funciona pero `/admin` da 402. Supabase no recibe tráfico de la app desde el corte.
 
 ### Propuestas UX pendientes
 
@@ -125,6 +125,21 @@ Para que Astra las evalúe. Claude no las implementa sin aprobación.
 Sin nombres, teléfonos, emails, enlaces a grabaciones, IDs de sesión, tasas de conversión ni cantidades de usuarios o sesiones.
 
 ## Resultados
+
+### QA 2026-11-29 am (2)
+
+- Inicio: 2026-11-29T08:51:59-03:00 · Fin: 2026-11-29T08:54:00-03:00
+- Commit: 2ca5619 (#357) · Despliegue: dpl_9ZusMyifR987NTwnd923reKJLVeA (production, READY, pero deshabilitado por Vercel; #357 no generó deploy nuevo) · Estado: fallido (sigue la caída de OBS-032: el sitio entero responde 402 `DEPLOYMENT_DISABLED`; se hicieron los pasos 1, 2, 4 y el registro; el paso 3 quedó sin acceso)
+- Tipo: completa (mañana) · Pantallas: ninguna (`/`, `/precios`, `/acceso`, `/admin`, `habitaia.app` y la URL del deploy responden 402 antes de llegar a la app).
+- Paso 2 (Vercel 24 h y Supabase 14 h): sin grupos nuevos. Los tres grupos que aparecen (OBS-012, OBS-011 e `internal_recompute_failed`) tienen su último caso el 28/11 a las 08:57 de Argentina, del barrido de esa mañana. En Supabase, ningún 5xx y casi sin tráfico desde las 22 h del 28/11 (solo el login de las corridas de QA): coincide con OBS-032.
+- Sesión de QA: el login contra Supabase funciona; `/admin` responde 402.
+- Sin revisar (bloqueo real, OBS-032): crear demostración, estudio de imágenes, video, demos públicas (todas las pantallas, red lenta y WhatsApp), panel, admin, páginas públicas, caminos de error, capturas, tiempos, accesibilidad y teclado.
+- Bugs encontrados: OBS-032 sigue (fuera del código) · Corregidos: ninguno (se resuelve desde la facturación o el uso del equipo en Vercel; las reglas del QA no permiten tocar pagos ni planes).
+- Observaciones nuevas: ninguna · Propuestas nuevas: ninguna · Se repite: OBS-032.
+- PRs de usabilidad abiertos: ninguno con título `UX:`
+- PostHog revisado hasta: 2026-11-29T07:35:00-03:00 (sin cambios) · cobertura: sin acceso (el conector de PostHog no está disponible en esta sesión). Con el sitio caído, no puede haber sesiones nuevas en `/demo/*` ni `/panel*`.
+- Borrado: esta corrida no creó demos ni propiedades; el archivo de sesión se borró.
+- Esperado, no es bug: nada nuevo.
 
 ### QA 2026-11-29 am
 
