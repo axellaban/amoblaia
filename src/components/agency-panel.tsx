@@ -66,6 +66,7 @@ import { StartPicker, toolPath, type StartTool } from "./start-picker";
 import { PanelTour, continuingWork } from "./panel-tour";
 import { Loop, LoopVideo } from "./loop-art";
 import { ledgerLabel, visibleMovement } from "@/lib/credits-ledger";
+import { liveGrants } from "@/lib/commerce/grants";
 
 type Section = PanelSection;
 export { PanelNav };
@@ -2161,7 +2162,8 @@ function CreditsSection({ plans }: { plans?: React.ReactNode }) {
     void load();
   }, [load]);
   const owner = info?.role === "owner";
-  const grants = (info?.grants ?? []).filter((g) => !g.revoked);
+  // Same rule as the balance above: an expired pack is not «disponible» (it showed «3 de 10 disponibles» next to a balance without them).
+  const grants = liveGrants(info?.grants ?? []);
   return (
     <>
       <div className="ap-head">
